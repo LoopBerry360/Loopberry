@@ -1,0 +1,62 @@
+name: Loopberry scan
+
+on:
+  schedule:
+    # Every 15 minutes, avoiding the top of the hour when GitHub is busiest.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch: # Adds a "Run workflow" button.
+  push:
+    paths: ["tracker.py", ".github/workflows/scan.yml"]
+
+permissions:
+  contents: write # Save deals.json and index.html.
+  pages: write # Publish the website.
+  id-token: write # Required by deploy-pages.
+
+concurrency:
+  group: loopberry
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # Latest commit, even if this run was queued.
+
+      - name: Look for deals
+        run: python3 tracker.py
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+
+      - name: Save deals.json and index.html
+        id: save
+        run: |
+          git add deals.json index.html
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update deals"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Collect the website
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: mkdir _site && cp index.html _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+
+      - name: Publish the website
+        id: deploy
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/deploy-pages@v5
