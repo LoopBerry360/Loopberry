@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "id": "mock-3",
+    "title": "Makita 18V Brushless Hammer Drill + 5Ah Battery",
+    "price": 120,
+    "suburb": "Merrylands, NSW",
+    "image": "https://unsplash.com",
+    "url": "https://facebook.com",
+    "found_at": "29 Dec 2026, 11:05 AM AEDT"
+  },
+  {
+    "id": "mock-2",
+    "title": "Dyson V11 Absolute Cordless Vacuum + All Attachments",
+    "price": 210,
+    "suburb": "Westmead, NSW",
+    "image": "https://unsplash.com",
+    "url": "https://facebook.com",
+    "found_at": "29 Dec 2026, 11:05 AM AEDT"
+  },
+  {
+    "id": "mock-1",
+    "title": "Apple iPhone 14 128GB Midnight - Great Condition",
+    "price": 480,
+    "suburb": "Parramatta, NSW",
+    "image": "https://unsplash.com",
+    "url": "https://facebook.com",
+    "found_at": "29 Dec 2026, 11:05 AM AEDT"
+  }
+]

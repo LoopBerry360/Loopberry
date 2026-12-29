@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loopberry — Instant Flip Alerts</title>
+    <meta name="theme-color" content="#8E24AA" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #0f0e13; color: #f4f4f6; padding-bottom: 40px; }
+        header { background: linear-gradient(135deg, #6a1b9a, #8e24aa); padding: 24px 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        header h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; }
+        header p { font-size: 0.9rem; opacity: 0.9; margin-top: 6px; }
+        .badge { display: inline-block; background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; margin-top: 10px; }
+        .container { max-width: 900px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+        .card { background: #1a1822; border: 1px solid #2c2838; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+        .card img { width: 100%; height: 190px; object-fit: cover; background: #252230; }
+        .card-body { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .price { font-size: 1.3rem; font-weight: 800; color: #ce93d8; }
+        .suburb { font-size: 0.8rem; color: #a8a3b5; }
+        h3 { font-size: 1rem; line-height: 1.35; margin-bottom: 8px; flex-grow: 1; }
+        .time { font-size: 0.75rem; color: #7e788c; margin-bottom: 14px; }
+        .btn { display: block; text-align: center; background: #8e24aa; color: #fff; text-decoration: none; font-weight: 700; padding: 12px; border-radius: 10px; transition: background 0.2s; }
+        .btn:hover { background: #ab47bc; }
+        .empty { grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #a8a3b5; background: #1a1822; border-radius: 16px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🫐 Loopberry</h1>
+        <p>Automated Reseller Deal Radar • Western Sydney</p>
+        <div class="badge">Last scan: 29 Dec 2026, 11:05 AM AEDT</div>
+    </header>
+    <main class="container">
+        
+        <div class="card">
+            <img src="https://unsplash.com" alt="Item photo" loading="lazy" />
+            <div class="card-body">
+                <div class="price-row">
+                    <span class="price">$120 AUD</span>
+                    <span class="suburb">📍 Merrylands, NSW</span>
+                </div>
+                <h3>Makita 18V Brushless Hammer Drill + 5Ah Battery</h3>
+                <p class="time">Found: 29 Dec 2026, 11:05 AM AEDT</p>
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="btn">View on Marketplace →</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <img src="https://unsplash.com" alt="Item photo" loading="lazy" />
+            <div class="card-body">
+                <div class="price-row">
+                    <span class="price">$210 AUD</span>
+                    <span class="suburb">📍 Westmead, NSW</span>
+                </div>
+                <h3>Dyson V11 Absolute Cordless Vacuum + All Attachments</h3>
+                <p class="time">Found: 29 Dec 2026, 11:05 AM AEDT</p>
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="btn">View on Marketplace →</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <img src="https://unsplash.com" alt="Item photo" loading="lazy" />
+            <div class="card-body">
+                <div class="price-row">
+                    <span class="price">$480 AUD</span>
+                    <span class="suburb">📍 Parramatta, NSW</span>
+                </div>
+                <h3>Apple iPhone 14 128GB Midnight - Great Condition</h3>
+                <p class="time">Found: 29 Dec 2026, 11:05 AM AEDT</p>
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="btn">View on Marketplace →</a>
+            </div>
+        </div>
+        
+    </main>
+</body>
+</html>
