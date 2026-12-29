@@ -6,64 +6,69 @@ from datetime import datetime, timezone, timedelta
 # ==========================================
 # 1. LOOPBERRY SETTINGS (EDIT THESE ANYTIME)
 # ==========================================
-MOCK_MODE = True  # Set to False once you are ready to spend Apify credits on live Facebook Marketplace scans
+MOCK_MODE = True  # Set to False when ready for live Facebook Marketplace scans
 
 SEARCHES = [
     {
         "keyword": "iPhone 14",
         "max_price_aud": 550,
+        "est_resell_aud": 720,
         "suburb": "Parramatta NSW",
         "negative_keywords": ["case", "box only", "broken", "locked", "wanted", "screen"]
     },
     {
         "keyword": "Dyson V11",
         "max_price_aud": 250,
+        "est_resell_aud": 380,
         "suburb": "Parramatta NSW",
         "negative_keywords": ["filter", "battery", "charger", "stand", "parts", "broken"]
     },
     {
         "keyword": "Makita drill",
         "max_price_aud": 140,
+        "est_resell_aud": 220,
         "suburb": "Parramatta NSW",
         "negative_keywords": ["skin only", "bag", "charger", "broken", "wanted"]
     }
 ]
 
-# Apify Facebook Marketplace Scraper Actor ID
 APIFY_ACTOR_ID = "apify~facebook-marketplace-scraper"
 
 # ==========================================
-# 2. FETCH DEALS (MOCK OR LIVE APIFY)
+# 2. FETCH DEALS
 # ==========================================
 def get_sydney_time():
     syd_tz = timezone(timedelta(hours=11))
-    return datetime.now(syd_tz).strftime("%d %b %Y, %I:%M %p AEDT")
+    return datetime.now(syd_tz).strftime("%d %b, %I:%M %p")
 
 def fetch_deals():
     if MOCK_MODE:
         return [
             {
-                "id": "mock-1",
+                "id": "mock-v2-1",
                 "title": "Apple iPhone 14 128GB Midnight - Great Condition",
                 "price": 480,
+                "est_profit": 240,
                 "suburb": "Parramatta, NSW",
-                "image": "https://unsplash.com",
+                "image": "https://pexels.com",
                 "url": "https://facebook.com"
             },
             {
-                "id": "mock-2",
+                "id": "mock-v2-2",
                 "title": "Dyson V11 Absolute Cordless Vacuum + All Attachments",
                 "price": 210,
+                "est_profit": 170,
                 "suburb": "Westmead, NSW",
-                "image": "https://unsplash.com",
+                "image": "https://pexels.com",
                 "url": "https://facebook.com"
             },
             {
-                "id": "mock-3",
+                "id": "mock-v2-3",
                 "title": "Makita 18V Brushless Hammer Drill + 5Ah Battery",
                 "price": 120,
+                "est_profit": 100,
                 "suburb": "Merrylands, NSW",
-                "image": "https://unsplash.com",
+                "image": "https://pexels.com",
                 "url": "https://facebook.com"
             }
         ]
@@ -93,7 +98,7 @@ def fetch_deals():
                 digits = "".join(c for c in raw_price if c.isdigit())
                 price = int(digits) if digits else 0
                 link = item.get("url") or item.get("listingUrl") or "https://facebook.com"
-                img = item.get("image") or item.get("primary_listing_photo", {}).get("image", {}).get("uri") or "https://unsplash.com"
+                img = item.get("image") or item.get("primary_listing_photo", {}).get("image", {}).get("uri") or ""
                 loc = item.get("location") or rule["suburb"]
 
                 title_lower = title.lower()
@@ -102,10 +107,12 @@ def fetch_deals():
                 if price <= 0 or price > rule["max_price_aud"]:
                     continue
 
+                est_profit = max(0, rule.get("est_resell_aud", price) - price)
                 found.append({
                     "id": link,
                     "title": title,
                     "price": price,
+                    "est_profit": est_profit,
                     "suburb": loc,
                     "image": img,
                     "url": link
@@ -116,7 +123,7 @@ def fetch_deals():
     return found
 
 # ==========================================
-# 3. SAVE DEALS & BUILD LOOPBERRY WEBSITE
+# 3. SAVE DEALS & BUILD LIGHT PURPLE + ORANGE UI
 # ==========================================
 def main():
     try:
@@ -143,70 +150,111 @@ def main():
 
     cards_html = ""
     for d in existing_deals:
+        profit = d.get("est_profit", 0)
+        profit_badge = f'<span class="profit-pill">+${profit} est. profit</span>' if profit > 0 else ""
+        img_url = d.get("image", "")
         cards_html += f"""
-        <div class="card">
-            <img src="{d.get('image', '')}" alt="Item photo" loading="lazy" />
+        <div class="card" data-title="{d.get('title', '').lower()}">
+            <div class="img-wrap">
+                <img src="{img_url}" alt="{d.get('title', 'Deal')}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-fallback" style="display:none;">🫐</div>
+                {profit_badge}
+            </div>
             <div class="card-body">
-                <div class="price-row">
-                    <span class="price">${d.get('price', 0)} AUD</span>
+                <div class="meta">
                     <span class="suburb">📍 {d.get('suburb', 'Sydney, NSW')}</span>
+                    <span class="time">{d.get('found_at', 'Just now')}</span>
                 </div>
                 <h3>{d.get('title', 'Deal')}</h3>
-                <p class="time">Found: {d.get('found_at', 'Just now')}</p>
-                <a href="{d.get('url', '#')}" target="_blank" rel="noopener" class="btn">View on Marketplace →</a>
+                <div class="bottom-row">
+                    <div class="price">${d.get('price', 0)} <span>AUD</span></div>
+                    <a href="{d.get('url', '#')}" target="_blank" rel="noopener" class="btn">Snag Deal →</a>
+                </div>
             </div>
         </div>
         """
 
     if not cards_html:
-        cards_html = '<div class="empty">No deals matched yet — Loopberry is scanning every 15 minutes!</div>'
+        cards_html = '<div class="empty">No deals matched yet — Loopberry is scanning Western Sydney!</div>'
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Loopberry — Instant Flip Alerts</title>
-    <meta name="theme-color" content="#8E24AA" />
+    <title>Loopberry — Instant Flip Radar</title>
+    <meta name="theme-color" content="#F5F0FF" />
     <style>
+        :root {{
+            --bg-lavender: #F6F2FF;
+            --card-white: #FFFFFF;
+            --purple-deep: #3B1E6D;
+            --purple-soft: #EDE4FF;
+            --purple-border: #E2D6FA;
+            --orange: #FF6B2C;
+            --orange-hover: #E85A1C;
+            --orange-soft: #FFF0E8;
+            --text-muted: #6E6287;
+        }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
-        body {{ background: #0f0e13; color: #f4f4f6; padding-bottom: 40px; }}
-        header {{ background: linear-gradient(135deg, #6a1b9a, #8e24aa); padding: 24px 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }}
-        header h1 {{ font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; }}
-        header p {{ font-size: 0.9rem; opacity: 0.9; margin-top: 6px; }}
-        .badge {{ display: inline-block; background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; margin-top: 10px; }}
-        .container {{ max-width: 900px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }}
-        .card {{ background: #1a1822; border: 1px solid #2c2838; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }}
-        .card img {{ width: 100%; height: 190px; object-fit: cover; background: #252230; }}
-        .card-body {{ padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }}
-        .price-row {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }}
-        .price {{ font-size: 1.3rem; font-weight: 800; color: #ce93d8; }}
-        .suburb {{ font-size: 0.8rem; color: #a8a3b5; }}
-        h3 {{ font-size: 1rem; line-height: 1.35; margin-bottom: 8px; flex-grow: 1; }}
-        .time {{ font-size: 0.75rem; color: #7e788c; margin-bottom: 14px; }}
-        .btn {{ display: block; text-align: center; background: #8e24aa; color: #fff; text-decoration: none; font-weight: 700; padding: 12px; border-radius: 10px; transition: background 0.2s; }}
-        .btn:hover {{ background: #ab47bc; }}
-        .empty {{ grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #a8a3b5; background: #1a1822; border-radius: 16px; }}
-    </style>
-</head>
-<body>
-    <header>
-        <h1>🫐 Loopberry</h1>
-        <p>Automated Reseller Deal Radar • Western Sydney</p>
-        <div class="badge">Last scan: {get_sydney_time()}</div>
-    </header>
-    <main class="container">
-        {cards_html}
-    </main>
-</body>
-</html>
-"""
+        body {{ background: var(--bg-lavender); color: var(--purple-deep); padding-bottom: 50px; }}
+        
+        nav {{
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--purple-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 14px 20px;
+        }}
+        .nav-inner {{
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }}
+        .brand {{ display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; color: var(--purple-deep); }}
+        .logo-dot {{
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, #9D7BFF, var(--orange));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+        }}
+        .scan-pill {{
+            background: var(--purple-soft);
+            color: var(--purple-deep);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }}
 
-    with open("index.html", "w", encoding="utf-8") as f:
-        f.write(html)
+        .hero {{
+            max-width: 980px;
+            margin: 26px auto 18px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }}
+        .hero h1 {{ font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; }}
+        .hero p {{ color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; }}
+        .search-box {{
+            background: var(--card-white);
+            border: 1.5px solid var(--purple-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            color: var(--purple-deep);
+            width: 260px;
+            outline: none;
+        }}
+        .search-box:focus {{ border-color: var(--orange); }}
 
-    print("Successfully updated deals.json and index.html!")
-
-if __name__ == "__main__":
-    main()
-
+        .grid {{
